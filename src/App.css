@@ -362,12 +362,15 @@ body, html, #root {
 .message:hover .message-actions {
   opacity: 1;
 }
-.delete-message-btn,
+/* 确保所有按钮使用完全相同的基础样式 */
 .copy-message-btn,
 .like-btn,
-.dislike-btn {
+.dislike-btn,
+.delete-message-btn {
+  /* 重置可能的继承样式 */
+  all: unset;
+  /* 应用相同的基础样式 */
   padding: 4px 8px;
-  border: none;
   background: rgba(0, 0, 0, 0.05);
   cursor: pointer;
   border-radius: 4px;
@@ -376,6 +379,7 @@ body, html, #root {
   justify-content: center;
   gap: 4px;
   font-size: 12px;
+  font-family: inherit;
   transition: background-color 0.2s;
   white-space: nowrap;
 }

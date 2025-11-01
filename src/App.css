@@ -258,10 +258,12 @@ body, html, #root {
 /* 聊天窗口样式 */
 .chat-window {
   flex: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   background-color: #fafafa;
   transition: margin-left 0.3s ease;
+  height: 100%; /* 确保聊天窗口占满父容器 */
 }
 
 /* 当侧边栏折叠时的样式调整 */
@@ -340,6 +342,7 @@ body, html, #root {
 .chat-messages {
   flex: 1;
   padding: 20px 30px;
+  padding-bottom: 220px; /* 为输入窗口留出200px的空间，加上20px的padding */
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -616,10 +619,18 @@ body, html, #root {
 
 /* 输入区域样式 */
 .chat-input-area {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
   padding: 20px 30px;
   background-color: white;
   border-top: 1px solid #e0e0e0;
+  min-height: 200px; /* 默认高度为200px */
   max-height: 500px; /* 最大高度限制为500px */
+  overflow-y: auto; /* 确保内容过多时输入区域本身可以滚动 */
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05); /* 添加阴影以区分层次 */
+  z-index: 10; /* 确保输入窗口在消息窗口上方 */
 }
 
 .input-wrapper {
@@ -628,7 +639,7 @@ body, html, #root {
   border-radius: 8px;
   overflow: hidden;
   min-height: 80px; /* 最小高度，确保包含按钮 */
-  max-height: 500px; /* 最大高度限制，从200px改为500px */
+  max-height: 450px; /* 最大高度限制，考虑到padding留出空间 */
 }
 
 .input-content {

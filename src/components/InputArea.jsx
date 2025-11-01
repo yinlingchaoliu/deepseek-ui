@@ -7,28 +7,41 @@ const InputArea = ({ onSend, inputValue, setInputValue }) => {
   
   const adjustTextareaHeight = () => {
     if (textareaRef.current) {
+      // 获取父元素和输入区域的引用
+      const inputWrapper = textareaRef.current.closest('.input-wrapper');
+      const chatInputArea = textareaRef.current.closest('.chat-input-area');
+      
       // 重置高度以获取正确的scrollHeight
       textareaRef.current.style.height = 'auto';
-      // 设置最大高度为500px（与CSS保持一致）
-      const maxHeight = 500;
+      
+      // 设置最大高度为420px（考虑到其他元素的高度）
+      const maxHeight = 420;
       const scrollHeight = textareaRef.current.scrollHeight;
       
       // 根据内容是否存在调整最小高度
-      let minHeight;
-      if (inputValue.trim() === '') {
-        // 没有输入内容时，使用较小的高度
-        minHeight = 32;
-      } else {
-        // 有输入内容时，使用更适合阅读的高度
-        minHeight = Math.min(scrollHeight, 40);
-      }
+      const minHeight = inputValue.trim() === '' ? 32 : 40;
       
       // 根据内容高度调整，但不超过最大高度
       const targetHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
       textareaRef.current.style.height = `${targetHeight}px`;
       
-      // 移除JS设置的overflow，让CSS的overflow-y:auto生效
-      textareaRef.current.style.overflowY = '';
+      // 调整输入包装器和输入区域的高度
+      if (inputWrapper && chatInputArea) {
+        // 计算所需的包装器高度（包括按钮和选项）
+        const wrapperHeight = Math.max(targetHeight + 40, 80); // 加上额外空间用于按钮和选项
+        inputWrapper.style.height = `${wrapperHeight}px`;
+        
+        // 调整整个输入区域的高度
+        const inputAreaHeight = wrapperHeight + 40; // 加上padding
+        chatInputArea.style.height = `${Math.min(inputAreaHeight, 500)}px`;
+      }
+      
+      // 如果内容超过最大高度，启用滚动条
+      if (scrollHeight > maxHeight) {
+        textareaRef.current.style.overflowY = 'auto';
+      } else {
+        textareaRef.current.style.overflowY = 'hidden';
+      }
     }
   };
 
@@ -47,6 +60,27 @@ const InputArea = ({ onSend, inputValue, setInputValue }) => {
     });
     
     setInputValue('');
+    // 发送消息后显式重置输入区域高度
+    setTimeout(() => {
+      if (textareaRef.current) {
+        // 获取父元素引用
+        const inputWrapper = textareaRef.current.closest('.input-wrapper');
+        const chatInputArea = textareaRef.current.closest('.chat-input-area');
+        
+        // 重置textarea高度
+        textareaRef.current.style.height = 'auto';
+        textareaRef.current.style.height = '40px'; // 设置回默认高度
+        textareaRef.current.style.overflowY = 'hidden';
+        
+        // 重置包装器和输入区域高度
+        if (inputWrapper) {
+          inputWrapper.style.height = '80px'; // 重置为默认高度
+        }
+        if (chatInputArea) {
+          chatInputArea.style.height = '200px'; // 重置为默认高度
+        }
+      }
+    }, 0);
     // 保持选项为激活状态，不重置
   };
 

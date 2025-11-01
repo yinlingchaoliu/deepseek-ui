@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
 import ChatWindow from './components/ChatWindow'
+import ConfirmDialog from './components/ConfirmDialog'
 import './App.css'
 
 function App() {
@@ -23,6 +24,10 @@ function App() {
       ]
     }
   ])
+  const [confirmDialog, setConfirmDialog] = useState({
+    isOpen: false,
+    chatId: null
+  })
 
   const handleNewChat = () => {
     const newChat = {
@@ -50,14 +55,29 @@ function App() {
 
   // 删除会话功能
   const handleDeleteChat = (chatId) => {
-    if (window.confirm('确定要删除这个会话吗？')) {
-      const updatedHistory = chatHistory.filter(chat => chat.id !== chatId)
-      setChatHistory(updatedHistory)
-      // 如果删除的是当前选中的会话，清空选中状态
-      if (selectedChat === chatId) {
-        setSelectedChat(null)
-      }
+    // 打开确认对话框
+    setConfirmDialog({
+      isOpen: true,
+      chatId
+    })
+  }
+
+  // 确认删除会话
+  const confirmDeleteChat = () => {
+    const { chatId } = confirmDialog
+    const updatedHistory = chatHistory.filter(chat => chat.id !== chatId)
+    setChatHistory(updatedHistory)
+    // 如果删除的是当前选中的会话，清空选中状态
+    if (selectedChat === chatId) {
+      setSelectedChat(null)
     }
+    // 关闭对话框
+    setConfirmDialog({ ...confirmDialog, isOpen: false })
+  }
+
+  // 取消删除
+  const cancelDeleteChat = () => {
+    setConfirmDialog({ ...confirmDialog, isOpen: false })
   }
 
   // 重命名会话功能
@@ -164,6 +184,13 @@ function App() {
         onSendMessage={handleSendMessage}
         onNewChat={handleNewChat}
         onDeleteMessage={handleDeleteMessage}
+      />
+      <ConfirmDialog
+        isOpen={confirmDialog.isOpen}
+        onCancel={cancelDeleteChat}
+        onConfirm={confirmDeleteChat}
+        title="永久删除对话"
+        message="删除后，该对话将不可恢复。确认删除吗？"
       />
     </div>
   )

@@ -11,9 +11,9 @@ const ChatWindow = ({ chat }) => {
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
-    // 自动滚动到底部
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chat?.messages])
+    // 自动滚动到底部，不使用平滑过渡
+    messagesEndRef.current?.scrollIntoView({ behavior: 'auto' })
+  }, [chat])
 
   const handleSend = () => {
     if (!inputValue.trim() || !chat) return

@@ -4,18 +4,28 @@ import {
   setSelectedChat, 
   addNewChat, 
   renameChat, 
-  openConfirmDialog 
+  openConfirmDialog,
+  toggleSidebar
 } from '../store/chatSlice'
 
 const Sidebar = () => {
   const dispatch = useDispatch()
-  const { chatHistory, selectedChat } = useSelector(state => state.chat)
+  const { chatHistory, selectedChat, sidebarCollapsed } = useSelector(state => state.chat)
   const [editingChatId, setEditingChatId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   return (
-    <div className="sidebar">
+    <div className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
       <div className="sidebar-header">
-        <h2>DeepSeek</h2>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+          <h2 className={sidebarCollapsed ? 'collapsed' : ''}>DeepSeek</h2>
+          <button 
+            className="toggle-sidebar-btn"
+            onClick={() => dispatch(toggleSidebar())}
+            title={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+          >
+            {sidebarCollapsed ? '▶' : '◀'}
+          </button>
+        </div>
         <button className="new-chat-btn" onClick={() => dispatch(addNewChat())}>
           + 新会话
         </button>
@@ -33,72 +43,80 @@ const Sidebar = () => {
             }}
           >
             <div className="chat-content">
-              {editingChatId === chat.id ? (
-                <input
-                  type="text"
-                  className="rename-input"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  onBlur={() => {
-                    if (editTitle.trim()) {
-                      dispatch(renameChat({ chatId: chat.id, newTitle: editTitle }));
-                    }
-                    setEditingChatId(null);
-                    setEditTitle('');
-                  }}
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      if (editTitle.trim()) {
-                        dispatch(renameChat({ chatId: chat.id, newTitle: editTitle }));
-                      }
-                      setEditingChatId(null);
-                      setEditTitle('');
-                    } else if (e.key === 'Escape') {
-                      setEditingChatId(null);
-                      setEditTitle('');
-                    }
-                  }}
-                  autoFocus
-                />
-              ) : (
-                <div className="chat-title">{chat.title}</div>
+              {!sidebarCollapsed && (
+                <>  
+                  {editingChatId === chat.id ? (
+                    <input
+                      type="text"
+                      className="rename-input"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      onBlur={() => {
+                        if (editTitle.trim()) {
+                          dispatch(renameChat({ chatId: chat.id, newTitle: editTitle }));
+                        }
+                        setEditingChatId(null);
+                        setEditTitle('');
+                      }}
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter') {
+                          if (editTitle.trim()) {
+                            dispatch(renameChat({ chatId: chat.id, newTitle: editTitle }));
+                          }
+                          setEditingChatId(null);
+                          setEditTitle('');
+                        } else if (e.key === 'Escape') {
+                          setEditingChatId(null);
+                          setEditTitle('');
+                        }
+                      }}
+                      autoFocus
+                    />
+                  ) : (
+                    <div className="chat-title">{chat.title}</div>
+                  )}
+                  <div className="chat-preview">
+                    {chat.messages && chat.messages.length > 0 ? 
+                      chat.messages[chat.messages.length - 1].content.substring(0, 30) + (chat.messages[chat.messages.length - 1].content.length > 30 ? '...' : '') : 
+                      '无消息'}
+                  </div>
+                </>
               )}
-              <div className="chat-preview">
-                {chat.messages && chat.messages.length > 0 ? 
-                  chat.messages[chat.messages.length - 1].content.substring(0, 30) + (chat.messages[chat.messages.length - 1].content.length > 30 ? '...' : '') : 
-                  '无消息'}
+            </div>
+            {!sidebarCollapsed && (
+              <div className="chat-actions">
+                <button 
+                  className="action-btn rename-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingChatId(chat.id);
+                    setEditTitle(chat.title);
+                  }}
+                  title="重命名"
+                >
+                  ✏️
+                </button>
+                <button 
+                  className="action-btn delete-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dispatch(openConfirmDialog(chat.id));
+                  }}
+                  title="删除"
+                >
+                  🗑️
+                </button>
               </div>
-            </div>
-            <div className="chat-actions">
-              <button 
-                className="action-btn rename-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingChatId(chat.id);
-                  setEditTitle(chat.title);
-                }}
-                title="重命名"
-              >
-                ✏️
-              </button>
-              <button 
-                className="action-btn delete-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  dispatch(openConfirmDialog(chat.id));
-                }}
-                title="删除"
-              >
-                🗑️
-              </button>
-            </div>
+            )}
           </div>
         ))}
       </div>
-      <div className="sidebar-footer">
-        <div className="settings-btn">⚙️ 设置</div>
-        <div className="about-btn">ℹ️ 关于</div>
-      </div>
+      {!sidebarCollapsed && (
+        <div className="sidebar-footer">
+          <div className="settings-btn">⚙️ 设置</div>
+          <div className="about-btn">ℹ️ 关于</div>
+        </div>
+      )}
     </div>
   )
 }

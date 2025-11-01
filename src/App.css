@@ -46,6 +46,75 @@ body, html, #root {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: width 0.3s ease;
+}
+
+.sidebar.collapsed {  width: 60px;}
+
+.sidebar.collapsed .sidebar-header h2 {  opacity: 0;  width: 0;  overflow: hidden;}
+
+/* 确保折叠按钮在折叠状态下仍然可见 */
+.sidebar.collapsed .toggle-sidebar-btn {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  background-color: #f0f0f0;
+  font-size: 18px;
+}
+
+/* 优化侧边栏头部布局，确保折叠按钮位置正确 */
+.sidebar-header {
+  position: relative;
+  padding: 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.toggle-sidebar-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background-color 0.2s;
+}
+
+.toggle-sidebar-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.sidebar.collapsed .new-chat-btn {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.sidebar.collapsed .chat-item {
+  padding: 15px 10px;
+  justify-content: center;
+}
+
+.sidebar.collapsed .chat-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar.collapsed .chat-title {
+  display: none;
+}
+
+.sidebar.collapsed .chat-preview {
+  display: none;
 }
 
 .sidebar-header {
@@ -192,6 +261,13 @@ body, html, #root {
   display: flex;
   flex-direction: column;
   background-color: #fafafa;
+  transition: margin-left 0.3s ease;
+}
+
+/* 当侧边栏折叠时的样式调整 */
+.chat-window.sidebar-collapsed {
+  /* 移除负边距，让flex布局自动处理 */
+  margin-left: 0;
 }
 
 .chat-window.empty {
@@ -313,14 +389,18 @@ body, html, #root {
 
 .message.user {
   align-items: flex-end;
+  margin-left: auto;
+  margin-right: 5%;
 }
 
 .message.assistant {
   align-items: flex-start;
+  margin-right: auto;
+  margin-left: 5%;
 }
 
 .message-content {
-  max-width: 70%;
+  max-width: 90%;
   padding: 12px 16px;
   border-radius: 12px;
   line-height: 1.5;

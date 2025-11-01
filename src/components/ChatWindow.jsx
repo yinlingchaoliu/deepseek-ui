@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { sendMessage, addAssistantMessage, deleteMessage, addNewChat } from '../store/chatSlice'
 
 const ChatWindow = ({ chat }) => {
   const dispatch = useDispatch()
+  const { sidebarCollapsed } = useSelector(state => state.chat)
   const [inputValue, setInputValue] = useState('')
   const [useDeepSeek, setUseDeepSeek] = useState(false)
   const [useWebSearch, setUseWebSearch] = useState(false)
@@ -15,26 +16,27 @@ const ChatWindow = ({ chat }) => {
   }, [chat?.messages])
 
   const handleSend = () => {
-    if (inputValue.trim()) {
-      // 发送用户消息
-      dispatch(sendMessage({ content: inputValue.trim(), useDeepSeek, useWebSearch }))
-      
-      // 模拟延迟后添加助手回复
-      setTimeout(() => {
-        if (chat && chat.id) {
-          dispatch(addAssistantMessage({
-            chatId: chat.id,
-            useDeepSeek,
-            useWebSearch
-          }))
-        }
-      }, 500 + Math.random() * 1000)
-      
-      setInputValue('')
-      // 重置选项
-      setUseDeepSeek(false)
-      setUseWebSearch(false)
-    }
+    if (!inputValue.trim() || !chat) return
+    
+    dispatch(sendMessage({
+      content: inputValue.trim(),
+      useDeepSeek,
+      useWebSearch
+    }))
+    
+    setInputValue('')
+    // 重置选项
+    setUseDeepSeek(false)
+    setUseWebSearch(false)
+    
+    // 模拟助手回复
+    setTimeout(() => {
+      dispatch(addAssistantMessage({
+        chatId: chat.id,
+        useDeepSeek,
+        useWebSearch
+      }))
+    }, 1000)
   }
 
   const handleKeyDown = (e) => {
@@ -65,7 +67,7 @@ const ChatWindow = ({ chat }) => {
   }
 
   return (
-    <div className="chat-window">
+    <div className={`chat-window ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <div className="chat-header">
         <h3>{chat.title}</h3>
         <div className="header-actions">

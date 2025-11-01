@@ -9,7 +9,8 @@ const chatSlice = createSlice({
     confirmDialog: {
       isOpen: false,
       chatId: null
-    }
+    },
+    sidebarCollapsed: false
   },
   reducers: {
     setSelectedChat: (state, action) => {
@@ -95,6 +96,9 @@ const chatSlice = createSlice({
     },
     closeConfirmDialog: (state) => {
       state.confirmDialog.isOpen = false
+    },
+    toggleSidebar: (state) => {
+      state.sidebarCollapsed = !state.sidebarCollapsed
     }
   }
 })
@@ -108,7 +112,8 @@ export const {
   sendMessage,
   addAssistantMessage,
   openConfirmDialog,
-  closeConfirmDialog
+  closeConfirmDialog,
+  toggleSidebar
 } = chatSlice.actions
 
 export default chatSlice.reducer

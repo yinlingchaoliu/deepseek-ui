@@ -20,7 +20,8 @@ const chatSlice = createSlice({
       const newChat = {
         id: Date.now().toString(),
         title: '新会话',
-        messages: []
+        messages: [],
+        inputContent: '' // 为每个会话添加输入内容字段
       }
       state.chatHistory.unshift(newChat)
       state.selectedChat = newChat.id
@@ -64,6 +65,9 @@ const chatSlice = createSlice({
       
       chat.messages.push(userMessage)
       
+      // 发送消息后清空输入框内容
+      chat.inputContent = ''
+      
       // 生成智能标题
       if (chat.title === '新会话') {
         chat.title = content.substring(0, 20) + (content.length > 20 ? '...' : '')
@@ -99,6 +103,17 @@ const chatSlice = createSlice({
     },
     toggleSidebar: (state) => {
       state.sidebarCollapsed = !state.sidebarCollapsed
+    },
+    
+    // 更新会话的输入框内容
+    updateChatInputContent: (state, action) => {
+      const { chatId, content } = action.payload
+      if (!chatId) return
+      
+      const chat = state.chatHistory.find(c => c.id === chatId)
+      if (chat) {
+        chat.inputContent = content
+      }
     }
   }
 })
@@ -113,7 +128,8 @@ export const {
   addAssistantMessage,
   openConfirmDialog,
   closeConfirmDialog,
-  toggleSidebar
+  toggleSidebar,
+  updateChatInputContent
 } = chatSlice.actions
 
 export default chatSlice.reducer

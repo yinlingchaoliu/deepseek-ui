@@ -6,7 +6,8 @@ export const initialChatHistory = [
     messages: [
       { id: '1-1', role: 'user', content: 'DeepSeek是什么？' },
       { id: '1-2', role: 'assistant', content: 'DeepSeek是一个先进的AI助手，可以帮助你解决各种问题。' }
-    ]
+    ],
+    inputContent: '' // 添加输入内容字段
   },
   {
     id: '2',
@@ -14,7 +15,8 @@ export const initialChatHistory = [
     messages: [
       { id: '2-1', role: 'user', content: 'React Hooks的使用技巧' },
       { id: '2-2', role: 'assistant', content: 'React Hooks提供了很多方便的功能，比如useState、useEffect等。' }
-    ]
+    ],
+    inputContent: '' // 添加输入内容字段
   }
 ]
 

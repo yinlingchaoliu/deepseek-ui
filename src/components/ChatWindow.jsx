@@ -1,13 +1,22 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useRef, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { sendMessage, addAssistantMessage, deleteMessage, addNewChat } from '../store/chatSlice'
+import { sendMessage, addAssistantMessage, deleteMessage, addNewChat, updateChatInputContent } from '../store/chatSlice'
 import InputArea from './InputArea'
 
 const ChatWindow = ({ chat }) => {
   const dispatch = useDispatch()
   const { sidebarCollapsed } = useSelector(state => state.chat)
-  const [inputValue, setInputValue] = useState('')
   const messagesEndRef = useRef(null)
+  
+  // 从chat对象中获取输入内容，如果不存在则使用空字符串
+  const inputValue = chat?.inputContent || ''
+  
+  // 更新输入内容到Redux store
+  const setInputValue = (content) => {
+    if (chat?.id) {
+      dispatch(updateChatInputContent({ chatId: chat.id, content }))
+    }
+  }
 
   useEffect(() => {
     // 自动滚动到底部，不使用平滑过渡

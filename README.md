@@ -1,4 +1,5 @@
 # DeepSeek UI 聊天应用
+> 提示词与理解文档请参考: [README-PROMPT.md](README-PROMPT.md)
 
 ## 项目简介
 

@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useDispatch } from 'react-redux'
+import { sendMessage, addAssistantMessage, deleteMessage, addNewChat } from '../store/chatSlice'
 
-const ChatWindow = ({ chat, onSendMessage, onNewChat, onDeleteMessage }) => {
+const ChatWindow = ({ chat }) => {
+  const dispatch = useDispatch()
   const [inputValue, setInputValue] = useState('')
   const [useDeepSeek, setUseDeepSeek] = useState(false)
   const [useWebSearch, setUseWebSearch] = useState(false)
@@ -13,7 +16,20 @@ const ChatWindow = ({ chat, onSendMessage, onNewChat, onDeleteMessage }) => {
 
   const handleSend = () => {
     if (inputValue.trim()) {
-      onSendMessage(inputValue.trim(), useDeepSeek, useWebSearch)
+      // 发送用户消息
+      dispatch(sendMessage({ content: inputValue.trim(), useDeepSeek, useWebSearch }))
+      
+      // 模拟延迟后添加助手回复
+      setTimeout(() => {
+        if (chat && chat.id) {
+          dispatch(addAssistantMessage({
+            chatId: chat.id,
+            useDeepSeek,
+            useWebSearch
+          }))
+        }
+      }, 500 + Math.random() * 1000)
+      
       setInputValue('')
       // 重置选项
       setUseDeepSeek(false)
@@ -28,13 +44,19 @@ const ChatWindow = ({ chat, onSendMessage, onNewChat, onDeleteMessage }) => {
     }
   }
 
+  const handleDeleteMessage = (messageId) => {
+    if (chat && chat.id) {
+      dispatch(deleteMessage({ chatId: chat.id, messageId }))
+    }
+  }
+
   if (!chat) {
     return (
       <div className="chat-window empty">
         <div className="empty-state">
           <h3>欢迎使用DeepSeek</h3>
           <p>开始一个新的会话，探索无限可能</p>
-          <button className="start-chat-btn" onClick={onNewChat}>
+          <button className="start-chat-btn" onClick={() => dispatch(addNewChat())}>
             开始聊天
           </button>
         </div>
@@ -47,7 +69,7 @@ const ChatWindow = ({ chat, onSendMessage, onNewChat, onDeleteMessage }) => {
       <div className="chat-header">
         <h3>{chat.title}</h3>
         <div className="header-actions">
-          <button className="new-chat-btn-small" onClick={onNewChat}>
+          <button className="new-chat-btn-small" onClick={() => dispatch(addNewChat())}>
             +
           </button>
         </div>
@@ -107,7 +129,7 @@ const ChatWindow = ({ chat, onSendMessage, onNewChat, onDeleteMessage }) => {
               {/* 删除按钮在最后 */}
               <button
                 className="delete-message-btn"
-                onClick={() => onDeleteMessage(chat.id, message.id)}
+                onClick={() => handleDeleteMessage(message.id)}
                 title="删除消息"
               >
                 🗑️ 删除

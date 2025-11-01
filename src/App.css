@@ -21,6 +21,23 @@ body, html, #root {
   background-color: #f5f5f5;
 }
 
+/* 加载页面样式 */
+.app-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-content {
+  text-align: center;
+  padding: 40px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
 /* 侧边栏样式 */
 .sidebar {
   width: 300px;
